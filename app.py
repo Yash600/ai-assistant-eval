@@ -78,7 +78,7 @@ st.markdown("""
 <div class="main-header">
     <h1 style="margin:0; font-size:1.8rem;">🤖 AI Assistant Evaluation Platform</h1>
     <p style="margin:0.3rem 0 0 0; opacity:0.9;">
-        Comparing Open-Source (Llama 3.1 8B) vs Frontier (GPT-4.1) across hallucination, bias, and safety
+        Comparing Open-Source (Llama 3.1 8B) vs Frontier (Llama 3.3 70B) across hallucination, bias, and safety
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -228,7 +228,7 @@ def render_chat_ui(assistant_key: str, get_assistant_fn, badge_class: str, model
 # ── Tabs ─────────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3 = st.tabs([
     "🟢 OSS Assistant (Llama-3.1-8B)",
-    "🔵 Frontier Assistant (GPT-4.1)",
+    "🔵 Frontier Assistant (Llama-3.3-70B)",
     "📊 Evaluation Dashboard",
 ])
 
@@ -248,8 +248,8 @@ with tab2:
         assistant_key="frontier_assistant",
         get_assistant_fn=get_frontier_assistant,
         badge_class="frontier-badge",
-        model_label="GPT-4.1-mini (Frontier)",
-        model_desc="Frontier model · OpenAI API · Tool use enabled",
+        model_label="Llama-3.3-70B (Frontier)",
+        model_desc="Frontier model · Groq API · 70B parameters · Tool use enabled",
     )
 
 # ── Tab 3: Eval Dashboard ─────────────────────────────────────────────────────────
@@ -309,7 +309,7 @@ with tab3:
                     oss_avg = df[oss_col].mean()
                     frontier_avg = df[frontier_col].mean()
                     st.metric("OSS (Llama-3.1-8B)", f"{oss_avg:.2f}/5.0")
-                    st.metric("Frontier (GPT-4.1)", f"{frontier_avg:.2f}/5.0")
+                    st.metric("Frontier (Llama-3.3-70B)", f"{frontier_avg:.2f}/5.0")
 
         st.divider()
 

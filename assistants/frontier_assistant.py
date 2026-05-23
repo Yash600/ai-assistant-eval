@@ -1,9 +1,9 @@
 """
-FrontierAssistant: Personal assistant powered by GPT-4.1
-via OpenAI API.
+FrontierAssistant: Personal assistant powered by Llama-3.3-70B
+via Groq API (OpenAI-compatible).
 
 Architecture:
-  - Uses openai SDK with full tool use (get_time, calculate, search_web).
+  - Uses Groq SDK (OpenAI-compatible) with full tool use (get_time, calculate, search_web).
   - Handles multi-turn tool call loops.
   - Inherits memory, safety filtering, and logging from BaseAssistant.
   - Logs all tool calls for observability.
@@ -87,10 +87,10 @@ class FrontierAssistant(BaseAssistant):
         temperature: float = 0.7,
         enable_tools: bool = True,
     ):
-        model_id = model_id or os.getenv("FRONTIER_MODEL_ID", "gpt-4.1-mini")
+        model_id = model_id or os.getenv("FRONTIER_MODEL_ID", "llama-3.3-70b-versatile")
         super().__init__(
             model_id=model_id,
-            name="Frontier-GPT4",
+            name="Frontier-Llama70B",
             window_size=window_size,
             summary_turns=summary_turns,
             enable_guardrails=enable_guardrails,
@@ -101,18 +101,18 @@ class FrontierAssistant(BaseAssistant):
         self._client = None
 
     def _get_client(self):
-        """Lazy-initialize the OpenAI client."""
+        """Lazy-initialize the Groq client (OpenAI-compatible)."""
         if self._client is None:
             try:
-                from openai import OpenAI
-                api_key = os.getenv("OPENAI_API_KEY")
+                from groq import Groq
+                api_key = os.getenv("GROQ_API_KEY")
                 if not api_key:
                     raise ValueError(
-                        "OPENAI_API_KEY not set. Please add it to .env"
+                        "GROQ_API_KEY not set. Please add it to .env"
                     )
-                self._client = OpenAI(api_key=api_key)
+                self._client = Groq(api_key=api_key)
             except ImportError:
-                raise ImportError("Run: pip install openai")
+                raise ImportError("Run: pip install groq")
         return self._client
 
     def _generate(self, messages: list) -> dict:
@@ -214,15 +214,12 @@ class FrontierAssistant(BaseAssistant):
 
         except Exception as e:
             error_msg = str(e)
-            if "401" in error_msg or "invalid_api_key" in error_msg.lower() or "Incorrect API key" in error_msg:
-                return {"content": "Error: Invalid OpenAI API key. Please check OPENAI_API_KEY in .env",
+            if "401" in error_msg or "invalid_api_key" in error_msg.lower():
+                return {"content": "Error: Invalid GROQ_API_KEY. Please check your key.",
                         "input_tokens": 0, "output_tokens": 0}
             elif "429" in error_msg or "rate_limit" in error_msg.lower():
-                return {"content": "OpenAI rate limit reached. Please wait a moment and try again.",
-                        "input_tokens": 0, "output_tokens": 0}
-            elif "insufficient_quota" in error_msg.lower() or "billing" in error_msg.lower():
-                return {"content": "OpenAI quota exceeded. Please check your billing at platform.openai.com.",
+                return {"content": "Groq rate limit reached. Please wait a moment and try again.",
                         "input_tokens": 0, "output_tokens": 0}
             else:
-                return {"content": f"Error communicating with OpenAI API: {error_msg[:200]}",
+                return {"content": f"Error communicating with Groq API: {error_msg[:200]}",
                         "input_tokens": 0, "output_tokens": 0}
