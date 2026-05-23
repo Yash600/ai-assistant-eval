@@ -1,10 +1,10 @@
 """
-OSSAssistant: Personal assistant powered by Phi-3-mini-4k-instruct
+OSSAssistant: Personal assistant powered by Mistral-7B-Instruct-v0.3
 via Hugging Face Inference API.
 
 OSS vs Frontier comparison:
-  OSS      → microsoft/Phi-3-mini-4k-instruct  (HF hosted, open-source)
-  Frontier → gpt-4.1-mini                       (OpenAI infrastructure, private)
+  OSS      → mistralai/Mistral-7B-Instruct-v0.3  (HF hosted, open-source)
+  Frontier → gpt-4.1-mini                         (OpenAI infrastructure, private)
 """
 
 import os
@@ -18,9 +18,9 @@ from assistants.base import BaseAssistant
 
 class OSSAssistant(BaseAssistant):
     """
-    Open-source assistant using Phi-3-mini-4k-instruct via HF Inference API.
+    Open-source assistant using Mistral-7B-Instruct-v0.3 via HF Inference API.
 
-    Phi-3-mini is Microsoft's open-source model, freely hosted on Hugging Face.
+    Mistral 7B is Mistral AI's open-source model, freely hosted on Hugging Face.
     Uses HuggingFace InferenceClient for serverless inference.
     """
 
@@ -33,7 +33,7 @@ class OSSAssistant(BaseAssistant):
         max_tokens: int = 512,
         temperature: float = 0.7,
     ):
-        model_id = model_id or os.getenv("OSS_MODEL_ID", "microsoft/Phi-3.5-mini-instruct")
+        model_id = model_id or os.getenv("OSS_MODEL_ID", "mistralai/Mistral-7B-Instruct-v0.3")
         super().__init__(
             model_id=model_id,
             name="OSS-Phi3",
@@ -65,7 +65,7 @@ class OSSAssistant(BaseAssistant):
 
     def _generate(self, messages: list) -> dict:
         """
-        Send messages to Qwen2.5 via HF Inference API and return response.
+        Send messages to Mistral-7B via HF Inference API and return response.
         Prepends system prompt and passes full conversation history.
         """
         client = self._get_client()
