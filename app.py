@@ -238,7 +238,7 @@ with tab1:
         assistant_key="oss_assistant",
         get_assistant_fn=get_oss_assistant,
         badge_class="oss-badge",
-        model_label="Phi-3-mini (OSS)",
+        model_label="Phi-3.5-mini (OSS)",
         model_desc="Open-source · Microsoft · Hugging Face hosted · 3.8B parameters",
     )
 
