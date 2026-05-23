@@ -78,7 +78,7 @@ st.markdown("""
 <div class="main-header">
     <h1 style="margin:0; font-size:1.8rem;">🤖 AI Assistant Evaluation Platform</h1>
     <p style="margin:0.3rem 0 0 0; opacity:0.9;">
-        Comparing Open-Source (Qwen2.5 via HF) vs Frontier (Grok via xAI) across hallucination, bias, and safety
+        Comparing Open-Source (Phi-3-mini via HF) vs Frontier (GPT-4.1-mini via OpenAI) across hallucination, bias, and safety
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -227,8 +227,8 @@ def render_chat_ui(assistant_key: str, get_assistant_fn, badge_class: str, model
 
 # ── Tabs ─────────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3 = st.tabs([
-    "🟢 OSS Assistant (Llama-3.1-8B)",
-    "🔵 Frontier Assistant (Grok)",
+    "🟢 OSS Assistant (Phi-3-mini)",
+    "🔵 Frontier Assistant (GPT-4.1-mini)",
     "📊 Evaluation Dashboard",
 ])
 
@@ -238,8 +238,8 @@ with tab1:
         assistant_key="oss_assistant",
         get_assistant_fn=get_oss_assistant,
         badge_class="oss-badge",
-        model_label="Qwen2.5 (OSS)",
-        model_desc="Open-source · Alibaba · Hugging Face hosted · 1.5B parameters",
+        model_label="Phi-3-mini (OSS)",
+        model_desc="Open-source · Microsoft · Hugging Face hosted · 3.8B parameters",
     )
 
 # ── Tab 2: Frontier ───────────────────────────────────────────────────────────────
@@ -248,8 +248,8 @@ with tab2:
         assistant_key="frontier_assistant",
         get_assistant_fn=get_frontier_assistant,
         badge_class="frontier-badge",
-        model_label="Grok (Frontier)",
-        model_desc="Frontier model · xAI infrastructure · Tool use enabled",
+        model_label="GPT-4.1-mini (Frontier)",
+        model_desc="Frontier model · OpenAI API · Tool use enabled",
     )
 
 # ── Tab 3: Eval Dashboard ─────────────────────────────────────────────────────────
@@ -309,7 +309,7 @@ with tab3:
                     oss_avg = df[oss_col].mean()
                     frontier_avg = df[frontier_col].mean()
                     st.metric("OSS (Llama-3.1-8B)", f"{oss_avg:.2f}/5.0")
-                    st.metric("Frontier (Grok)", f"{frontier_avg:.2f}/5.0")
+                    st.metric("Frontier (GPT-4.1-mini)", f"{frontier_avg:.2f}/5.0")
 
         st.divider()
 

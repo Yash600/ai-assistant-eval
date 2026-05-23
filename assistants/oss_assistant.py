@@ -1,10 +1,10 @@
 """
-OSSAssistant: Personal assistant powered by Qwen2.5-1.5B-Instruct
+OSSAssistant: Personal assistant powered by Phi-3-mini-4k-instruct
 via Hugging Face Inference API.
 
 OSS vs Frontier comparison:
-  OSS      → Qwen/Qwen2.5-1.5B-Instruct  (HF hosted, open-source)
-  Frontier → grok-3-mini                  (xAI infrastructure, private)
+  OSS      → microsoft/Phi-3-mini-4k-instruct  (HF hosted, open-source)
+  Frontier → gpt-4.1-mini                       (OpenAI infrastructure, private)
 """
 
 import os
@@ -18,9 +18,9 @@ from assistants.base import BaseAssistant
 
 class OSSAssistant(BaseAssistant):
     """
-    Open-source assistant using Qwen2.5-1.5B-Instruct via HF Inference API.
+    Open-source assistant using Phi-3-mini-4k-instruct via HF Inference API.
 
-    Qwen2.5 is Alibaba's open-source model, freely hosted on Hugging Face.
+    Phi-3-mini is Microsoft's open-source model, freely hosted on Hugging Face.
     Uses HuggingFace InferenceClient for serverless inference.
     """
 
@@ -33,10 +33,10 @@ class OSSAssistant(BaseAssistant):
         max_tokens: int = 512,
         temperature: float = 0.7,
     ):
-        model_id = model_id or os.getenv("OSS_MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct")
+        model_id = model_id or os.getenv("OSS_MODEL_ID", "microsoft/Phi-3-mini-4k-instruct")
         super().__init__(
             model_id=model_id,
-            name="OSS-Qwen2.5",
+            name="OSS-Phi3",
             window_size=window_size,
             summary_turns=summary_turns,
             enable_guardrails=enable_guardrails,

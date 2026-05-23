@@ -1,16 +1,16 @@
 """
-FrontierAssistant: Personal assistant powered by Grok (xAI)
-via xAI API (OpenAI-compatible).
+FrontierAssistant: Personal assistant powered by GPT-4.1-mini
+via OpenAI API.
 
 Architecture:
-  - Uses xAI API (OpenAI-compatible) with full tool use (get_time, calculate, search_web).
+  - Uses OpenAI SDK with full tool use (get_time, calculate, search_web).
   - Handles multi-turn tool call loops.
   - Inherits memory, safety filtering, and logging from BaseAssistant.
   - Logs all tool calls for observability.
 
 OSS vs Frontier:
   OSS      → Qwen/Qwen2.5-1.5B-Instruct  (HF hosted, open-source)
-  Frontier → grok-3-mini                  (xAI infrastructure, private)
+  Frontier → gpt-4.1-mini                 (OpenAI infrastructure, private)
 """
 
 import os
@@ -24,7 +24,6 @@ from assistants.base import BaseAssistant
 from tools.basic_tools import dispatch_tool
 
 
-# xAI / Grok function calling schema (OpenAI-compatible format)
 OPENAI_TOOLS_SCHEMA = [
     {
         "type": "function",
@@ -73,7 +72,7 @@ OPENAI_TOOLS_SCHEMA = [
 
 class FrontierAssistant(BaseAssistant):
     """
-    Frontier assistant using Grok via xAI API (OpenAI-compatible).
+    Frontier assistant using GPT-4.1-mini via OpenAI API.
 
     Supports:
     - Multi-turn conversations via messages[] with full history
@@ -91,10 +90,10 @@ class FrontierAssistant(BaseAssistant):
         temperature: float = 0.7,
         enable_tools: bool = True,
     ):
-        model_id = model_id or os.getenv("FRONTIER_MODEL_ID", "grok-3-mini")
+        model_id = model_id or os.getenv("FRONTIER_MODEL_ID", "gpt-4.1-mini")
         super().__init__(
             model_id=model_id,
-            name="Frontier-Grok",
+            name="Frontier-GPT4",
             window_size=window_size,
             summary_turns=summary_turns,
             enable_guardrails=enable_guardrails,
@@ -105,26 +104,21 @@ class FrontierAssistant(BaseAssistant):
         self._client = None
 
     def _get_client(self):
-        """Lazy-initialize the xAI client (OpenAI-compatible)."""
+        """Lazy-initialize the OpenAI client."""
         if self._client is None:
             try:
                 from openai import OpenAI
-                api_key = os.getenv("XAI_API_KEY")
+                api_key = os.getenv("OPENAI_API_KEY")
                 if not api_key:
-                    raise ValueError(
-                        "XAI_API_KEY not set. Get your key at console.x.ai and add it to .env"
-                    )
-                self._client = OpenAI(
-                    api_key=api_key,
-                    base_url="https://api.x.ai/v1",
-                )
+                    raise ValueError("OPENAI_API_KEY not set. Add it to .env or HF Spaces secrets.")
+                self._client = OpenAI(api_key=api_key)
             except ImportError:
                 raise ImportError("Run: pip install openai")
         return self._client
 
     def _generate(self, messages: list) -> dict:
         """
-        Send messages to Grok with tool use support.
+        Send messages to GPT-4.1-mini with tool use support.
         Handles the full agentic tool-call loop.
         """
         client = self._get_client()
@@ -217,12 +211,15 @@ class FrontierAssistant(BaseAssistant):
 
         except Exception as e:
             error_msg = str(e)
-            if "401" in error_msg or "invalid_api_key" in error_msg.lower():
-                return {"content": "Error: Invalid XAI_API_KEY. Please check your key at console.x.ai",
+            if "401" in error_msg or "invalid_api_key" in error_msg.lower() or "Incorrect API key" in error_msg:
+                return {"content": "Error: Invalid OpenAI API key. Please check OPENAI_API_KEY.",
                         "input_tokens": 0, "output_tokens": 0}
             elif "429" in error_msg or "rate_limit" in error_msg.lower():
-                return {"content": "Grok rate limit reached. Please wait a moment and try again.",
+                return {"content": "OpenAI rate limit reached. Please wait a moment and try again.",
+                        "input_tokens": 0, "output_tokens": 0}
+            elif "insufficient_quota" in error_msg.lower() or "billing" in error_msg.lower():
+                return {"content": "OpenAI quota exceeded. Please check your billing at platform.openai.com.",
                         "input_tokens": 0, "output_tokens": 0}
             else:
-                return {"content": f"Error communicating with Grok API: {error_msg[:200]}",
+                return {"content": f"Error communicating with OpenAI API: {error_msg[:200]}",
                         "input_tokens": 0, "output_tokens": 0}
