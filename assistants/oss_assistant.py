@@ -33,7 +33,7 @@ class OSSAssistant(BaseAssistant):
         max_tokens: int = 512,
         temperature: float = 0.7,
     ):
-        model_id = model_id or os.getenv("OSS_MODEL_ID", "microsoft/Phi-3-mini-4k-instruct")
+        model_id = model_id or os.getenv("OSS_MODEL_ID", "microsoft/Phi-3.5-mini-instruct")
         super().__init__(
             model_id=model_id,
             name="OSS-Phi3",
