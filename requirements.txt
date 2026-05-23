@@ -1,0 +1,23 @@
+# Core
+groq>=0.11.0
+openai>=1.50.0
+huggingface_hub>=0.26.0
+streamlit>=1.40.0
+gradio>=5.0.0
+
+# Eval & Visualization
+matplotlib>=3.9.0
+pandas>=2.2.0
+numpy>=1.26.0
+seaborn>=0.13.0
+
+# Report generation
+reportlab>=4.2.0
+Pillow>=11.0.0
+
+# Utilities
+python-dotenv>=1.0.0
+requests>=2.32.0
+tiktoken>=0.8.0
+tenacity>=9.0.0
+rich>=13.9.0

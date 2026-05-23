@@ -1,0 +1,47 @@
+# Environment
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Logs (generated at runtime)
+logs/
+*.jsonl
+
+# Eval results (generated at runtime)
+eval/results.csv
+benchmarks/results.json
+
+# Report charts (generated at runtime)
+report/*.png
+report/eval_report.pdf
+
+# Streamlit
+.streamlit/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# HF cache
+~/.cache/huggingface/
