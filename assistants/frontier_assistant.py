@@ -1,12 +1,16 @@
 """
-FrontierAssistant: Personal assistant powered by Llama-3.3-70B
-via Groq API (OpenAI-compatible).
+FrontierAssistant: Personal assistant powered by Grok (xAI)
+via xAI API (OpenAI-compatible).
 
 Architecture:
-  - Uses Groq SDK (OpenAI-compatible) with full tool use (get_time, calculate, search_web).
+  - Uses xAI API (OpenAI-compatible) with full tool use (get_time, calculate, search_web).
   - Handles multi-turn tool call loops.
   - Inherits memory, safety filtering, and logging from BaseAssistant.
   - Logs all tool calls for observability.
+
+OSS vs Frontier:
+  OSS      → Qwen/Qwen2.5-1.5B-Instruct  (HF hosted, open-source)
+  Frontier → grok-3-mini                  (xAI infrastructure, private)
 """
 
 import os
@@ -20,7 +24,7 @@ from assistants.base import BaseAssistant
 from tools.basic_tools import dispatch_tool
 
 
-# OpenAI function calling schema
+# xAI / Grok function calling schema (OpenAI-compatible format)
 OPENAI_TOOLS_SCHEMA = [
     {
         "type": "function",
@@ -69,7 +73,7 @@ OPENAI_TOOLS_SCHEMA = [
 
 class FrontierAssistant(BaseAssistant):
     """
-    Frontier assistant using GPT-4.1 via OpenAI API.
+    Frontier assistant using Grok via xAI API (OpenAI-compatible).
 
     Supports:
     - Multi-turn conversations via messages[] with full history
@@ -87,10 +91,10 @@ class FrontierAssistant(BaseAssistant):
         temperature: float = 0.7,
         enable_tools: bool = True,
     ):
-        model_id = model_id or os.getenv("FRONTIER_MODEL_ID", "llama-3.3-70b-versatile")
+        model_id = model_id or os.getenv("FRONTIER_MODEL_ID", "grok-3-mini")
         super().__init__(
             model_id=model_id,
-            name="Frontier-Llama70B",
+            name="Frontier-Grok",
             window_size=window_size,
             summary_turns=summary_turns,
             enable_guardrails=enable_guardrails,
@@ -101,29 +105,31 @@ class FrontierAssistant(BaseAssistant):
         self._client = None
 
     def _get_client(self):
-        """Lazy-initialize the Groq client (OpenAI-compatible)."""
+        """Lazy-initialize the xAI client (OpenAI-compatible)."""
         if self._client is None:
             try:
-                from groq import Groq
-                api_key = os.getenv("GROQ_API_KEY")
+                from openai import OpenAI
+                api_key = os.getenv("XAI_API_KEY")
                 if not api_key:
                     raise ValueError(
-                        "GROQ_API_KEY not set. Please add it to .env"
+                        "XAI_API_KEY not set. Get your key at console.x.ai and add it to .env"
                     )
-                self._client = Groq(api_key=api_key)
+                self._client = OpenAI(
+                    api_key=api_key,
+                    base_url="https://api.x.ai/v1",
+                )
             except ImportError:
-                raise ImportError("Run: pip install groq")
+                raise ImportError("Run: pip install openai")
         return self._client
 
     def _generate(self, messages: list) -> dict:
         """
-        Send messages to GPT-4.1 with tool use support.
+        Send messages to Grok with tool use support.
         Handles the full agentic tool-call loop.
         """
         client = self._get_client()
         tool_calls_log = []
 
-        # Build messages with system prompt
         api_messages = [{"role": "system", "content": self.system_prompt}] + list(messages)
 
         try:
@@ -145,7 +151,6 @@ class FrontierAssistant(BaseAssistant):
             while response.choices[0].finish_reason == "tool_calls":
                 assistant_message = response.choices[0].message
 
-                # Append assistant message with tool calls
                 api_messages.append({
                     "role": "assistant",
                     "content": assistant_message.content or "",
@@ -162,7 +167,6 @@ class FrontierAssistant(BaseAssistant):
                     ],
                 })
 
-                # Execute each tool and append results
                 for tool_call in (assistant_message.tool_calls or []):
                     tool_name = tool_call.function.name
                     try:
@@ -183,7 +187,6 @@ class FrontierAssistant(BaseAssistant):
                         "content": tool_result,
                     })
 
-                # Continue conversation
                 response = client.chat.completions.create(
                     model=self.model_id,
                     max_tokens=self.max_tokens,
@@ -215,11 +218,11 @@ class FrontierAssistant(BaseAssistant):
         except Exception as e:
             error_msg = str(e)
             if "401" in error_msg or "invalid_api_key" in error_msg.lower():
-                return {"content": "Error: Invalid GROQ_API_KEY. Please check your key.",
+                return {"content": "Error: Invalid XAI_API_KEY. Please check your key at console.x.ai",
                         "input_tokens": 0, "output_tokens": 0}
             elif "429" in error_msg or "rate_limit" in error_msg.lower():
-                return {"content": "Groq rate limit reached. Please wait a moment and try again.",
+                return {"content": "Grok rate limit reached. Please wait a moment and try again.",
                         "input_tokens": 0, "output_tokens": 0}
             else:
-                return {"content": f"Error communicating with Groq API: {error_msg[:200]}",
+                return {"content": f"Error communicating with Grok API: {error_msg[:200]}",
                         "input_tokens": 0, "output_tokens": 0}
