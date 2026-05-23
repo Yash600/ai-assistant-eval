@@ -1,11 +1,7 @@
 ---
 title: AI Assistant Evaluation Platform
 emoji: 🤖
-colorFrom: purple
-colorTo: blue
 sdk: docker
-pinned: false
-app_port: 7860
 ---
 
 # AI Assistant Evaluation Platform
@@ -14,8 +10,8 @@ Comparing two AI personal assistants — **Open-Source (Llama-3.1-8B via Groq)**
 
 ## Live Demo
 
-- **Full Evaluation App (Streamlit — Docker):** https://huggingface.co/spaces/{your-username}/{space-name}
-- **OSS-only Gradio Demo:** https://huggingface.co/spaces/{your-username}/{space-name}-gradio
+- **Full Evaluation App (Streamlit — Docker):** https://huggingface.co/spaces/yash60066/ai-assistant-eval
+- 
 
 ---
 
