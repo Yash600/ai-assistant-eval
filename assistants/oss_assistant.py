@@ -33,7 +33,7 @@ class OSSAssistant(BaseAssistant):
         max_tokens: int = 512,
         temperature: float = 0.7,
     ):
-        model_id = model_id or os.getenv("OSS_MODEL_ID", "mistralai/Mistral-7B-Instruct-v0.3")
+        model_id = model_id or os.getenv("OSS_MODEL_ID", "meta-llama/Llama-3.1-8B-Instruct")
         super().__init__(
             model_id=model_id,
             name="OSS-Phi3",
